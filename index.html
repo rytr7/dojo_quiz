@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>段位道場 〇×クイズ</title>
+  <meta name="claude:search" content="太鼓の達人の段位道場で過去に出た課題曲を題材にした〇×クイズ。バージョン・段位・曲順・曲名の組み合わせが正しいかを、画面下の〇と×のボタンで判断する。オレンジの放射背景に縁取り文字、太鼓の面のような赤と青のボタンを使った音ゲー風の見た目。1問ミスで終了、正解するごとに出題範囲の段位が広がるエンドレス形式。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== タイトル / モード選択 ===== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-logo">
+        <div class="title-sub">太鼓の達人</div>
+        <h1>
+          <span class="title-main outline">段位道場</span>
+          <span class="title-big outline">〇×クイズ</span>
+        </h1>
+      </div>
+      <p class="title-desc">表示された<b>バージョン・段位・曲順・課題曲</b>の組み合わせが<br>正しいか誤りかを判断しよう！</p>
+
+      <div class="mode-list">
+        <button class="mode-btn" data-mode="vol1">
+          <span class="mode-name outline">vol.1</span>
+          <span class="mode-range">ソライロVer. 〜 イエローVer.</span>
+          <span class="mode-best" data-best="vol1"></span>
+        </button>
+        <button class="mode-btn" data-mode="vol2">
+          <span class="mode-name outline">vol.2</span>
+          <span class="mode-range">ブルーVer. 〜 ニジイロVer. 2026</span>
+          <span class="mode-best" data-best="vol2"></span>
+        </button>
+        <button class="mode-btn mode-all" data-mode="all">
+          <span class="mode-name outline">ALL</span>
+          <span class="mode-range">ソライロVer. 〜 ニジイロVer. 2026</span>
+          <span class="mode-best" data-best="all"></span>
+        </button>
+      </div>
+
+      <ul class="rules">
+        <li>はじめは<b>達人</b>のみ。3問正解するごとに 超人→名人→玄人→十段→九段→八段→七段→六段→五段 と段位が追加されます。</li>
+        <li>出題されるのは<b>常に段位3つまで</b>。新しい段位が入ると、一番上の段位は出なくなります。</li>
+        <li>1問でも間違えたら終了！</li>
+      </ul>
+    </section>
+
+    <!-- ===== クイズ ===== -->
+    <section id="screen-quiz" class="screen">
+      <header class="quiz-header">
+        <button id="btn-quit" class="btn-quit" aria-label="やめる">✕</button>
+        <div class="quiz-mode" id="quiz-mode">vol.1</div>
+        <div class="quiz-score">正解 <span id="quiz-score" class="outline">0</span></div>
+      </header>
+
+      <div class="range-bar" aria-label="出題範囲">
+        <span class="range-more" id="range-more-left">…</span>
+        <div class="range-window" id="range-window">
+          <div class="range-track" id="range-track"></div>
+        </div>
+        <span class="range-more" id="range-more-right">…</span>
+      </div>
+
+      <main class="dojo-panel" id="dojo-panel">
+        <div class="panel-top">
+          <div class="ver-label outline" id="q-ver">ソライロVer.</div>
+        </div>
+        <div class="panel-mid">
+          <div class="dan-plate" id="q-dan"><span class="outline" id="q-dan-text">達人</span></div>
+          <div class="order-box"><span class="order-num outline" id="q-order">1</span><span class="order-unit">曲目</span></div>
+        </div>
+        <div class="song-box">
+          <div class="diff-badge" id="q-diff"><img id="q-diff-img" src="oni.png" alt="おに" width="221" height="211"></div>
+          <div class="song-title outline" id="q-title">曲名</div>
+        </div>
+        <div class="question-prompt">この課題曲は正しい？</div>
+      </main>
+
+      <div class="judge" id="judge"><span class="outline" id="judge-text"></span></div>
+
+      <div class="answer-area" id="answer-area">
+        <button class="ans-btn ans-o" id="btn-o" aria-label="正しい"><span class="ans-mark"></span></button>
+        <button class="ans-btn ans-x" id="btn-x" aria-label="誤り"><span class="ans-mark"></span></button>
+      </div>
+
+      <!-- 解説シート -->
+      <div class="sheet" id="sheet">
+        <div class="sheet-inner">
+          <div class="sheet-head" id="sheet-head"></div>
+          <div class="sheet-body" id="sheet-body"></div>
+          <div class="unlock-msg" id="unlock-msg"></div>
+          <button class="btn-next" id="btn-next"><span class="outline" id="btn-next-text">次へ</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 結果 ===== -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div class="result-title outline">結果発表</div>
+        <div class="result-mode" id="result-mode"></div>
+        <div class="result-score"><span id="result-score" class="result-num outline">0</span><span class="result-unit">問 正解</span></div>
+        <div class="result-best" id="result-best"></div>
+        <div class="result-reached" id="result-reached"></div>
+        <div class="result-buttons">
+          <button class="btn-big btn-retry" id="btn-retry"><span class="outline">もう一度</span></button>
+          <button class="btn-big btn-menu" id="btn-menu"><span class="outline">モード選択へ</span></button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
